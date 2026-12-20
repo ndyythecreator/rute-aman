@@ -40,7 +40,7 @@ Proyek mata kuliah **Rekayasa Perangkat Lunak (RPL 52338)** — Kelompok 3, Univ
 | UC-10 | Membatalkan sinyal darurat / "Saya Sudah Aman" | ❌ |
 | UC-11 | Menghapus laporan kedaluwarsa (6 jam) | ❌ |
 
-Ganti ☐ menjadi ✅ (sudah), 🟡 (sebagian), atau ❌ (belum) sesuai kondisi prototipe.
+Keterangan: ✅ sudah berjalan · 🟡 sebagian (versi SRS v1.0 sudah, tambahan v2.0 belum) · ❌ belum diimplementasikan.
 
 ## Status
 
