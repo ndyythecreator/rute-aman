@@ -1,0 +1,1 @@
+{"name":"rute-aman-v2","version":"2.0.0","private":true,"description":"Functional prototype lokal — data simulasi","scripts":{"start":"node server.js","test":"node --test"},"engines":{"node":">=18"}}
