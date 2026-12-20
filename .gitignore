@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+# Node
+node_modules/
+npm-debug.log*
+dist/
+build/
+.cache/
+# Env / rahasia (API key peta, dll.)
+.env
+.env.*
+# Editor
+.vscode/
+.idea/
+# Office temp
+~$*
