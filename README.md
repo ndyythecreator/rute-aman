@@ -16,7 +16,7 @@ Proyek mata kuliah **Rekayasa Perangkat Lunak (RPL 52338)** — Kelompok 3, Univ
 
 | Dokumen | Keterangan |
 |---|---|
-| [SRS v2.0 (PDF)](docs/srs/SRS_Rute_Aman_v2.0.pdf) · [DOCX](docs/srs/SRS_Rute_Aman_v2.0.docx) | Versi terbaru, hasil revisi masukan dosen 20 Desember 2026 |
+| [SRS v2.0 (PDF)](docs/srs/SRS_Rute_Aman_v2.0.pdf) | Versi terbaru, hasil revisi masukan dosen 20 Desember 2026 |
 | [SRS v1.0 (PDF)](docs/srs/SRS_Rute_Aman_v1.0.pdf) | Versi pertama untuk M3 (27 November 2026) |
 | [Diagram use case v2.0](docs/diagram/use-case-v2.0.png) | 11 use case, 6 aktor |
 | [Wireframe](docs/wireframe/) | Wireframe layar utama (versi 1.0) |
