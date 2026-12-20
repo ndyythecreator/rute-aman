@@ -28,17 +28,17 @@ Proyek mata kuliah **Rekayasa Perangkat Lunak (RPL 52338)** — Kelompok 3, Univ
 
 | Use case | Fitur | Status prototipe |
 |---|---|---|
-| UC-01 | Memilih Rute Terang lewat One Tap Quick Menu, selesai otomatis saat tiba | ☐ |
-| UC-02 | Peringatan dini area Titik Buta (radius 25–30 m) | ☐ |
-| UC-03 | Mencari dan menuju Titik Singgah Aman | ☐ |
-| UC-04 | Mengirim Silent Panic Signal (tahan SOS 2 detik) | ☐ |
-| UC-05 | Membagikan lokasi terkini ke banyak kontak | ☐ |
-| UC-06 | Mengelola akun (daftar, masuk, keluar) | ☐ |
-| UC-07 | Mengelola Kontak Darurat (maks. 5) | ☐ |
-| UC-08 | Melaporkan kondisi jalur (lampu mati, jalan putus, demo, bencana) | ☐ |
-| UC-09 | Mengonfirmasi laporan kondisi | ☐ |
-| UC-10 | Membatalkan sinyal darurat / "Saya Sudah Aman" | ☐ |
-| UC-11 | Menghapus laporan kedaluwarsa (6 jam) | ☐ |
+| UC-01 | Memilih Rute Terang lewat One Tap Quick Menu, selesai otomatis saat tiba | 🟡 |
+| UC-02 | Peringatan dini area Titik Buta (radius 25–30 m) | ✅ |
+| UC-03 | Mencari dan menuju Titik Singgah Aman | ✅ |
+| UC-04 | Mengirim Silent Panic Signal (tahan SOS 2 detik) | 🟡 |
+| UC-05 | Membagikan lokasi terkini ke banyak kontak | 🟡 |
+| UC-06 | Mengelola akun (daftar, masuk, keluar) | ❌ |
+| UC-07 | Mengelola Kontak Darurat (maks. 5) | ❌ |
+| UC-08 | Melaporkan kondisi jalur (lampu mati, jalan putus, demo, bencana) | ❌ |
+| UC-09 | Mengonfirmasi laporan kondisi | ❌ |
+| UC-10 | Membatalkan sinyal darurat / "Saya Sudah Aman" | ❌ |
+| UC-11 | Menghapus laporan kedaluwarsa (6 jam) | ❌ |
 
 Ganti ☐ menjadi ✅ (sudah), 🟡 (sebagian), atau ❌ (belum) sesuai kondisi prototipe.
 
