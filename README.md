@@ -4,6 +4,10 @@ Aplikasi web navigasi pejalan kaki berbasis keselamatan untuk mahasiswi di sekit
 
 Proyek mata kuliah **Rekayasa Perangkat Lunak (RPL 52338)** — Kelompok 3, Universitas Pertamina.
 
+## Video demo (M4)
+
+▶️ **[Tonton video demo Rute Aman](https://drive.google.com/file/d/1kgOGIHCkk8yxQRJIKdsvxrW9Q345SZQ4/view?usp=sharing)** — demo aplikasi hasil generate AI dari SRS v1.0 (FR-01 s.d. FR-11), 68 detik.
+
 ## Anggota
 
 | Nama | NIM | Peran |
@@ -16,6 +20,7 @@ Proyek mata kuliah **Rekayasa Perangkat Lunak (RPL 52338)** — Kelompok 3, Univ
 
 | Dokumen | Keterangan |
 |---|---|
+| [Video demo M4](https://drive.google.com/file/d/1kgOGIHCkk8yxQRJIKdsvxrW9Q345SZQ4/view?usp=sharing) | Video demo prototipe sesuai SRS v1.0 |
 | [SRS v2.0 (PDF)](docs/srs/SRS_Rute_Aman_v2.0.pdf) | Versi terbaru, hasil revisi masukan dosen 20 Desember 2026 |
 | [SRS v1.0 (PDF)](docs/srs/SRS_Rute_Aman_v1.0.pdf) | Versi pertama untuk M3 (27 November 2026) |
 | [Diagram use case v2.0](docs/diagram/use-case-v2.0.png) | 11 use case, 6 aktor |

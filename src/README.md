@@ -3,7 +3,7 @@
 **Khusus demonstrasi akademik. Tidak untuk keselamatan, navigasi, atau keadaan darurat nyata.**
 
 ## Menjalankan di Visual Studio Code
-1. Ekstrak ZIP dan buka folder `rute-aman-v2` melalui File > Open Folder di VS Code.
+1. Clone repositori ini, lalu buka folder `src` melalui File > Open Folder di VS Code.
 2. Pastikan Node.js 18 atau lebih baru sudah terpasang (`node -v`). Bila belum, instal dari https://nodejs.org/.
 3. Buka Terminal > New Terminal pada VS Code, lalu jalankan `npm start` (atau tekan F5 dan pilih Rute Aman: Server Demo).
 4. Buka **http://localhost:3000** melalui browser. Jangan gunakan Live Server, karena versi ini memakai backend Node.js.
@@ -22,8 +22,8 @@ Tidak memerlukan npm install, API key, basis data, atau koneksi internet setelah
 7. Klik Bagikan lokasi lalu Buka penerima. Kembali ke halaman utama dan klik Maju satu langkah atau klik lokasi model pada peta. Tab penerima memperbarui posisi. Klik Hentikan berbagi; penerima menampilkan sesi berakhir. Ulangi lalu klik Akhiri perjalanan untuk mencoba pencabutan otomatis.
 8. Opsional: klik Uji izin GPS perangkat. Browser meminta izin; akurasi dan waktu pembaruan ditampilkan. Posisi perangkat tidak digunakan untuk routing atau dikirim ke backend. Bila izin ditolak, mode demo tetap berjalan.
 
-## Pemetaan sementara kebutuhan
-Dokumen SRS asli tidak dapat diakses kembali saat revisi. ID berikut mengikuti pemetaan sebelumnya, bukan hasil audit dokumen asli; cocokkan lagi dengan SRS setelah presentasi.
+## Pemetaan kebutuhan
+ID berikut mengikuti [SRS Rute Aman v1.0](../docs/srs/SRS_Rute_Aman_v1.0.pdf). Kebutuhan tambahan di SRS v2.0 (FR-12 s.d. FR-33) belum diimplementasikan pada prototipe ini.
 
 | ID | Implementasi v2 | Batasan |
 |---|---|---|

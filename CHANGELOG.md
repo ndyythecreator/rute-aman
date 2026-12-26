@@ -1,5 +1,9 @@
 # Changelog
 
+## Prototipe dan video demo M4 — 2026-12-26
+- Kode prototipe Rute Aman (FR-01 s.d. FR-11 SRS v1.0) di folder `src/`.
+- Video demo aplikasi: https://drive.google.com/file/d/1kgOGIHCkk8yxQRJIKdsvxrW9Q345SZQ4/view?usp=sharing
+
 ## [2.0] — 2026-12-20
 Revisi SRS berdasarkan masukan dosen pada sesi umpan balik prototipe M4.
 
