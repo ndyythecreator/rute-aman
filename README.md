@@ -29,23 +29,29 @@ Proyek mata kuliah **Rekayasa Perangkat Lunak (RPL 52338)** — Kelompok 3, Univ
 | [Bukti elisitasi](docs/elisitasi/) | Kuesioner, wawancara, observasi (M2) |
 | [CHANGELOG](CHANGELOG.md) | Riwayat perubahan |
 
-## Fitur utama
+## Fitur prototipe (SRS v1.0)
 
-| Use case | Fitur | Status prototipe |
-|---|---|---|
-| UC-01 | Memilih Rute Terang lewat One Tap Quick Menu, selesai otomatis saat tiba | 🟡 |
-| UC-02 | Peringatan dini area Titik Buta (radius 25–30 m) | ✅ |
-| UC-03 | Mencari dan menuju Titik Singgah Aman | ✅ |
-| UC-04 | Mengirim Silent Panic Signal (tahan SOS 2 detik) | 🟡 |
-| UC-05 | Membagikan lokasi terkini ke banyak kontak | 🟡 |
-| UC-06 | Mengelola akun (daftar, masuk, keluar) | ❌ |
-| UC-07 | Mengelola Kontak Darurat (maks. 5) | ❌ |
-| UC-08 | Melaporkan kondisi jalur (lampu mati, jalan putus, demo, bencana) | ❌ |
-| UC-09 | Mengonfirmasi laporan kondisi | ❌ |
-| UC-10 | Membatalkan sinyal darurat / "Saya Sudah Aman" | ❌ |
-| UC-11 | Menghapus laporan kedaluwarsa (6 jam) | ❌ |
+Prototipe yang didemokan pada M4 mengimplementasikan seluruh kebutuhan fungsional SRS v1.0.
 
-Keterangan: ✅ sudah berjalan · 🟡 sebagian (versi SRS v1.0 sudah, tambahan v2.0 belum) · ❌ belum diimplementasikan.
+| Use case | Fitur | Kebutuhan | Status |
+|---|---|---|---|
+| UC-01 | Memilih Rute Terang menuju tujuan lewat One Tap Quick Menu | FR-01–FR-04 | ✅ |
+| UC-02 | Menerima peringatan dini area Titik Buta | FR-05, FR-06 | ✅ |
+| UC-03 | Mencari dan menuju Titik Singgah Aman | FR-07, FR-08 | ✅ |
+| UC-04 | Mengirim sinyal darurat diam-diam (tahan SOS 2 detik) | FR-09, FR-10 | ✅ |
+| UC-05 | Membagikan lokasi terkini selama perjalanan | FR-11 | ✅ |
+
+Catatan: prototipe memakai peta skematik dan data simulasi (lihat [src/README.md](src/README.md)).
+
+## Rencana pengembangan (SRS v2.0)
+
+Hasil revisi SRS dari masukan dosen, belum diimplementasikan pada prototipe:
+
+- Akun pengguna dan kontak darurat (UC-06, UC-07)
+- Berbagi lokasi dan SOS ke banyak teman sekaligus
+- Laporan kondisi jalur oleh pengguna: lampu mati, jalan putus, demo, bencana (UC-08, UC-09, UC-11)
+- Pembatalan SOS dan pesan "Saya Sudah Aman" (UC-10)
+- Navigasi selesai otomatis saat tiba di tujuan
 
 ## Status
 
