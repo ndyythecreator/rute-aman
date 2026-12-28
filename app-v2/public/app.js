@@ -36,9 +36,8 @@ function show(view) { for (const v of ['viewHome', 'viewRoutes', 'viewNav']) $(v
 const map = L.map('map', { zoomControl: false }).setView(LOKASI.pusat, LOKASI.zoom);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map);
-let tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: '© OpenStreetMap contributors © CARTO' }).addTo(map);
-let tileErrors = 0;
-tiles.on('tileerror', () => { if (++tileErrors === 6) { map.removeLayer(tiles); tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map); } });
+// Peta dasar OpenStreetMap (gratis, tanpa API key; wajib mencantumkan atribusi).
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
 
 const hazardLayer = L.layerGroup().addTo(map), havenLayer = L.layerGroup().addTo(map), reportLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map);
 let userMarker = null, destMarker = null;

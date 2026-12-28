@@ -13,7 +13,7 @@ Aplikasi web peta untuk pulang aman dari kampus, dibuat dari [SRS Rute Aman v2.0
 Port lain: `PORT=4000 npm start`, lalu buka `http://127.0.0.1:4000`.
 
 ## Cara kerja
-- **Peta asli** OpenStreetMap (gaya CARTO Voyager), digambar dengan Leaflet (disertakan di `public/vendor/`).
+- **Peta asli** OpenStreetMap (ubin peta standar `tile.openstreetmap.org`, tanpa API key), digambar dengan Leaflet (disertakan di `public/vendor/`).
 - **Rute jalan kaki nyata** dari layanan rute OpenStreetMap (OSRM, profil pejalan kaki, `routing.openstreetmap.de`). Aplikasi meminta beberapa alternatif rute, lalu menilai masing-masing:
   - meter yang melewati **jalur redup** (hasil elisitasi + laporan lampu mati dari 2 akun) dihitung 5× lebih "mahal" (FR-03),
   - melewati **titik buta** menambah penalti,

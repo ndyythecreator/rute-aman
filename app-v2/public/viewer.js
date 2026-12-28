@@ -5,7 +5,7 @@ const tracking = document.body.dataset.view === 'tracking';
 const jam = t => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const map = L.map('map', { zoomControl: true }).setView(LOKASI.pusat, 17);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: '© OpenStreetMap contributors © CARTO' }).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
 const dot = L.divIcon({ className: '', html: '<div class="mk-user"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
 let marker = null, first = true;
 const layer = L.layerGroup().addTo(map);
