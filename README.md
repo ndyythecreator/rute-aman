@@ -27,7 +27,18 @@ Proyek mata kuliah **Rekayasa Perangkat Lunak (RPL 52338)** — Kelompok 3, Univ
 | [Wireframe](docs/wireframe/) | Wireframe layar utama (versi 1.0) |
 | [Masukan dosen](docs/umpan-balik/masukan-dosen-2026-12-20.md) | Ringkasan dan pemetaan revisi ke SRS |
 | [Bukti elisitasi](docs/elisitasi/) | Kuesioner, wawancara, observasi (M2) |
+| [Perbandingan hasil v1 vs v2](docs/m5/perbandingan-hasil.md) | Status tiap FR/NFR dengan bukti uji (M5) |
+| [Pernyataan penggunaan AI](docs/m5/penggunaan-ai.md) | Bagian yang dibuat dengan AI dan cara pemeriksaannya |
 | [CHANGELOG](CHANGELOG.md) | Riwayat perubahan |
+
+## Aplikasi
+
+| Versi | Dibuat dari | Folder | Cara menjalankan |
+|---|---|---|---|
+| Aplikasi v1 | SRS v1.0 | [`src/`](src/) | `cd src && npm start` |
+| Aplikasi v2 | SRS v2.0 | [`app-v2/`](app-v2/) | `cd app-v2 && npm start` |
+
+Perbandingan keduanya terhadap SRS: [docs/m5/perbandingan-hasil.md](docs/m5/perbandingan-hasil.md).
 
 ## Fitur prototipe (SRS v1.0)
 
@@ -43,15 +54,17 @@ Prototipe yang didemokan pada M4 mengimplementasikan seluruh kebutuhan fungsiona
 
 Catatan: prototipe memakai peta skematik dan data simulasi (lihat [src/README.md](src/README.md)).
 
-## Rencana pengembangan (SRS v2.0)
+## Fitur aplikasi v2 (SRS v2.0)
 
-Hasil revisi SRS dari masukan dosen, belum diimplementasikan pada prototipe:
+Semua fitur revisi sudah diimplementasikan di [`app-v2/`](app-v2/) (12 tes otomatis lolos):
 
-- Akun pengguna dan kontak darurat (UC-06, UC-07)
-- Berbagi lokasi dan SOS ke banyak teman sekaligus
+- Akun dan Kontak Darurat, maksimal 5 (UC-06, UC-07)
+- Berbagi lokasi dan SOS ke banyak teman sekaligus (UC-04, UC-05)
 - Laporan kondisi jalur oleh pengguna: lampu mati, jalan putus, demo, bencana (UC-08, UC-09, UC-11)
-- Pembatalan SOS dan pesan "Saya Sudah Aman" (UC-10)
-- Navigasi selesai otomatis saat tiba di tujuan
+- Pembatalan SOS dalam 5 detik dan pesan "Saya Sudah Aman" (UC-10)
+- Navigasi selesai otomatis saat tiba, label "Posisi Anda" (UC-01)
+
+Status rinci per FR/NFR, termasuk yang masih sebagian: [perbandingan hasil](docs/m5/perbandingan-hasil.md).
 
 ## Status
 
@@ -67,11 +80,13 @@ rute-aman/
 │   ├── srs/          SRS v1.0 dan v2.0
 │   ├── diagram/      diagram use case
 │   ├── wireframe/    sketsa layar
-│   ├── elisitasi/    bukti elisitasi M2
+│   ├── elisitasi/    bukti elisitasi M1 dan M2
+│   ├── m5/           perbandingan hasil, penggunaan AI
 │   └── umpan-balik/  masukan dosen
-└── src/              kode prototipe aplikasi
+├── src/              aplikasi v1 (SRS v1.0)
+└── app-v2/           aplikasi v2 (SRS v2.0)
 ```
 
 ## Cara menjalankan
 
-Lihat [src/README.md](src/README.md).
+Lihat [src/README.md](src/README.md) untuk v1 dan [app-v2/README.md](app-v2/README.md) untuk v2.

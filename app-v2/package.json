@@ -1,0 +1,8 @@
+{
+  "name": "rute-aman-app-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Prototipe Rute Aman v2 hasil generate AI dari SRS v2.0 — data simulasi",
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "engines": { "node": ">=18" }
+}

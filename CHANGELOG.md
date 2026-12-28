@@ -1,5 +1,9 @@
 # Changelog
 
+## Aplikasi v2 dan M5 — 2026-12-28
+- Aplikasi v2 dari SRS v2.0 di folder `app-v2/`: akun, Kontak Darurat, berbagi ke banyak kontak, jeda dan pembatalan SOS, Status Aman, Laporan Kondisi Jalur, tiba otomatis, label Posisi Anda. 12 tes otomatis.
+- Dokumen perbandingan hasil v1 vs v2 dan pernyataan penggunaan AI di `docs/m5/`.
+
 ## Prototipe dan video demo M4 — 2026-12-26
 - Kode prototipe Rute Aman (FR-01 s.d. FR-11 SRS v1.0) di folder `src/`.
 - Video demo aplikasi: https://drive.google.com/file/d/1kgOGIHCkk8yxQRJIKdsvxrW9Q345SZQ4/view?usp=sharing
