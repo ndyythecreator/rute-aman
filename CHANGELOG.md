@@ -1,5 +1,10 @@
 # Changelog
 
+## Aplikasi v2 dibangun ulang — 2026-12-28
+- Aplikasi v2 sekarang memakai peta asli OpenStreetMap (Leaflet), rute jalan kaki nyata dari OSRM dengan pemilihan rute teraman, GPS asli dengan mode simulasi, pencarian tujuan, hitung ulang rute, dan tampilan seperti aplikasi peta.
+- Rute diwarnai hijau (terang) dan merah putus-putus (redup); tombol SOS di bawah tengah.
+- Perbandingan hasil diperbarui: v2 memenuhi 31 dari 33 FR, 2 sebagian karena koordinat lokasi masih perkiraan.
+
 ## Aplikasi v2 dan M5 — 2026-12-28
 - Aplikasi v2 dari SRS v2.0 di folder `app-v2/`: akun, Kontak Darurat, berbagi ke banyak kontak, jeda dan pembatalan SOS, Status Aman, Laporan Kondisi Jalur, tiba otomatis, label Posisi Anda. 12 tes otomatis.
 - Dokumen perbandingan hasil v1 vs v2 dan pernyataan penggunaan AI di `docs/m5/`.

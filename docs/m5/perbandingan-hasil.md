@@ -6,26 +6,27 @@ Tugas M5 · Rute Aman · Kelompok 3 · 28 Desember 2026
 |---|---|---|
 | Dibuat dari | [SRS v1.0](../srs/SRS_Rute_Aman_v1.0.pdf) (FR-01–FR-11, NFR-01–NFR-05) | [SRS v2.0](../srs/SRS_Rute_Aman_v2.0.pdf) (FR-01–FR-33, NFR-01–NFR-10) |
 | Lokasi kode | [`src/`](../../src/) | [`app-v2/`](../../app-v2/) |
-| Tes otomatis | 4 tes, semua lolos | 12 tes, semua lolos |
-| Uji browser | Uji tampilan 360 px dan 430 px | Uji alur lengkap di browser (akun → kontak → berbagi → SOS → laporan → tiba) + 360 px dan 430 px |
+| Tes otomatis | 4 tes, semua lolos | 14 tes, semua lolos |
+| Peta | Jaringan jalan skematik | Peta asli OpenStreetMap + rute jalan kaki nyata (OSRM) |
+| Uji browser | Uji tampilan 360 px dan 430 px | Uji alur lengkap di browser (akun → kontak → rute → berbagi → SOS → laporan → simulasi perjalanan → tiba), tampilan HP 390 px |
 
 **Status:** ✅ sesuai · 🟡 sebagian · ❌ tidak sesuai · ⚪ belum diuji. Status ditulis apa adanya; "sebagian" berarti ada bagian AC yang belum terpenuhi, dan alasannya dicatat.
 
-**Cara uji:** tes otomatis `npm test` di tiap folder, uji alur di browser Chromium (Playwright), dan pengukuran lebar layar ponsel. Semua pengujian memakai peta skematik dan data simulasi, bukan lapangan.
+**Cara uji:** tes otomatis `npm test` di tiap folder, uji alur di browser Chromium (Playwright), dan pengukuran lebar layar ponsel. Pada uji alur v2, respons layanan rute diganti respons tiruan berformat sama agar hasilnya bisa diulang; rute OpenStreetMap asli perlu dicoba tim di laptop yang terhubung internet. Belum ada uji di lapangan.
 
 ## 1. Kebutuhan fungsional yang ada di kedua versi (FR-01–FR-11)
 
 | ID | Kebutuhan | v1 | v2 | Catatan dan bukti |
 |---|---|---|---|---|
-| FR-01 | Peta dengan Rute Terang hijau dan Jalur Redup merah putus-putus | 🟡 | 🟡 | Warna dan pola sesuai AC-01.1, tetapi peta berupa jaringan skematik, bukan peta kawasan kampus sebenarnya. |
+| FR-01 | Peta dengan Rute Terang hijau dan Jalur Redup merah putus-putus | 🟡 | ✅ | v1: warna sesuai AC-01.1 tetapi peta berupa jaringan skematik. v2: peta asli OpenStreetMap di sekitar kampus; rute diwarnai hijau (terang) dan merah putus-putus (redup). |
 | FR-02 | One Tap Quick Menu (Halte, Kosan, SPBU) | ✅ | ✅ | Tiga tombol tampil di atas peta, tanpa kolom alamat. |
-| FR-03 | Rute memprioritaskan Rute Terang + petunjuk teks | ✅ | ✅ | Dijkstra dengan bobot redup ×5. Tes "rute memprioritaskan jalur terang" lolos. Petunjuk masih berbentuk "simpul B", belum nama jalan. |
-| FR-04 | Navigasi ditahan bila GPS nonaktif | 🟡 | 🟡 | Tombol "Uji izin GPS" menampilkan pesan "Aktifkan akses GPS…" bila izin ditolak, tetapi navigasi tetap berjalan karena prototipe memakai posisi simulasi, bukan GPS nyata. |
-| FR-05 | Peringatan Titik Buta radius 25–30 m | ✅ | ✅ | Peringatan muncul ≤ 30 m dan memicu getaran bila perangkat mendukung. Tes ambang 30 m lolos. |
+| FR-03 | Rute memprioritaskan Rute Terang + petunjuk teks | ✅ | ✅ | v1: Dijkstra di peta skematik, petunjuk "simpul B". v2: rute jalan kaki nyata dari layanan OSRM OpenStreetMap, beberapa alternatif dinilai dan dipilih yang paling aman (bobot redup ×5); petunjuk belokan berbahasa Indonesia dengan nama jalan. Tes penilaian rute lolos. |
+| FR-04 | Navigasi ditahan bila GPS nonaktif | 🟡 | ✅ | v1: tombol "Uji izin GPS" memberi pesan, tetapi navigasi tetap jalan memakai posisi simulasi. v2: tanpa izin GPS navigasi ditahan dan muncul "Aktifkan akses GPS perangkat…"; mode simulasi hanya aktif bila dipilih pengguna. |
+| FR-05 | Peringatan Titik Buta radius 25–30 m | ✅ | 🟡 | Peringatan muncul ≤ 30 m dan memicu getaran bila perangkat mendukung (tes ambang 30 m lolos, juga diuji saat simulasi perjalanan). Di v2, koordinat dua titik buta masih perkiraan dan perlu dicek tim di lapangan. |
 | FR-06 | Alihkan ke Jalur Utama | ✅ | ✅ | Rute dihitung ulang hanya lewat ruas terang. |
-| FR-07 | Penanda tiga Titik Singgah Aman | ✅ | ✅ | Pos Satpam, SPBU, Warung Sinabung tampil di peta dan daftar. |
-| FR-08 | Detail dan rute ke Titik Singgah Aman | 🟡 | 🟡 | Detail dan rute tersedia. AC-08.1 meminta jam buka "24 Jam", tetapi prototipe menulis "Belum diverifikasi" karena data belum disurvei. |
-| FR-09 | Tombol SOS di bawah layar, terjangkau satu ibu jari | 🟡 | 🟡 | Tombol tetap (fixed) di kanan bawah. AC-09.1 menyebut bawah **tengah**. |
+| FR-07 | Penanda tiga Titik Singgah Aman | ✅ | 🟡 | Tiga Titik Singgah Aman tampil sebagai penanda dan daftar. Di v2 koordinatnya masih perkiraan (kecuali kampus) dan perlu dicek tim. |
+| FR-08 | Detail dan rute ke Titik Singgah Aman | 🟡 | ✅ | v1: jam operasional "Belum diverifikasi". v2: detail, jarak, jam "24 jam" untuk Pos Satpam dan SPBU (sesuai SRS), dan rute ke lokasi. Koordinat titik singgah masih perkiraan dan perlu dicek tim. |
+| FR-09 | Tombol SOS di bawah layar, terjangkau satu ibu jari | 🟡 | ✅ | v1: tombol SOS di kanan bawah (AC-09.1 meminta bawah tengah). v2: tombol bulat merah di bawah tengah layar. |
 | FR-10 | Silent Panic Signal tanpa alarm | 🟡 | ✅ | v1 hanya mengirim ke dashboard pos keamanan simulasi, belum ke kontak darurat (v1 belum punya data kontak). v2 mengirim ke seluruh Kontak Darurat + Pos Keamanan setelah jeda 5 detik (tes AC-10.1 lolos). Pengiriman tetap simulasi. |
 | FR-11 | Bagikan lokasi lewat tautan | ✅ | ✅ | v1: satu tautan untuk disalin (sesuai SRS v1.0). v2: tautan sama dikirim ke beberapa kontak terpilih, minimal 1 (tes AC-11.1, AC-11.2 lolos). |
 
@@ -60,13 +61,13 @@ Tugas M5 · Rute Aman · Kelompok 3 · 28 Desember 2026
 
 | ID | Kebutuhan | v1 | v2 | Catatan dan bukti |
 |---|---|---|---|---|
-| NFR-01 | Peta tampil ≤ 3 detik di 4G | ⚪ | ⚪ | Di localhost tampil sekitar 0,1 detik, tetapi belum diukur di jaringan 4G. |
+| NFR-01 | Peta tampil ≤ 3 detik di 4G | ⚪ | ⚪ | Di localhost halaman tampil sekitar 0,1 detik; v2 juga memuat ubin peta dari internet. Belum diukur di jaringan 4G. |
 | NFR-02 | Pengguna baru memilih tujuan ≤ 15 detik | ⚪ | ⚪ | Belum diuji dengan mahasiswi sungguhan. |
 | NFR-03 | Koordinat dihapus ≤ 5 detik setelah sesi berakhir | ✅ | ✅ | Data sesi langsung dihapus dari memori saat dihentikan (tes pencabutan tautan). |
 | NFR-04 | SOS < 2 detik tidak mengirim | ✅ | ✅ | Diuji di browser: ketukan singkat hanya menampilkan petunjuk. |
-| NFR-05 | Tidak terpotong di layar 360–430 px | ✅ | ✅ | Diukur di 360 px dan 430 px: tidak ada scroll horizontal, tombol tujuan dan SOS terlihat. Belum diuji di HP fisik. |
+| NFR-05 | Tidak terpotong di layar 360–430 px | ✅ | ✅ | v1 diukur di 360 dan 430 px: tidak ada scroll horizontal. v2: tampilan HP berupa panel bawah seperti aplikasi peta, tidak ada scroll horizontal di 390 px. Belum diuji di HP fisik. |
 | NFR-06 | Kata sandi ≥ 8 karakter dan tidak disimpan teks asli | — | ✅ | Tes AC-N06.1 lolos; kata sandi disimpan sebagai hash scrypt dengan salt. |
-| NFR-07 | Laporan tampil di pengguna lain ≤ 30 detik | — | 🟡 | Peta memperbarui laporan tiap 3 detik, tetapi belum diukur antar-perangkat di 4G. |
+| NFR-07 | Laporan tampil di pengguna lain ≤ 30 detik | — | 🟡 | Peta memperbarui laporan dari server tiap 4 detik, tetapi belum diukur antar-perangkat di 4G. |
 | NFR-08 | Identitas pelapor tidak ditampilkan | — | ✅ | Tes memastikan respons laporan tidak memuat email pelapor. |
 | NFR-09 | SOS terkirim ≤ 10 detik setelah jeda | — | 🟡 | Server mencatat pesan seketika, tetapi pengiriman SMS/WA nyata belum ada (hanya simulasi). |
 | NFR-10 | Laporan selesai ≤ 3 ketukan | — | ✅ | Laporkan → pilih jenis → Kirim Laporan (memakai Posisi Anda). |
@@ -75,10 +76,11 @@ Tugas M5 · Rute Aman · Kelompok 3 · 28 Desember 2026
 
 | | v1 terhadap SRS v1.0 | v2 terhadap SRS v2.0 |
 |---|---|---|
-| Kebutuhan fungsional | 11 FR: 6 ✅, 5 🟡 | 33 FR: 29 ✅, 4 🟡 |
+| Kebutuhan fungsional | 11 FR: 6 ✅, 5 🟡 | 33 FR: 31 ✅, 2 🟡 |
 | Kebutuhan non-fungsional | 5 NFR: 3 ✅, 2 ⚪ | 10 NFR: 6 ✅, 2 🟡, 2 ⚪ |
 
 **Temuan utama**
 1. Semua masukan dosen (akun, banyak teman, batal SOS, laporan pengguna, selesai otomatis, label posisi) sudah berjalan di v2 dan lolos tes.
-2. Kekurangan yang sama di kedua versi: peta masih skematik (FR-01), jam operasional Titik Singgah belum disurvei (FR-08), posisi tombol SOS di kanan bawah (FR-09), dan GPS nyata belum dipakai untuk navigasi (FR-04).
-3. Belum diuji: kecepatan di 4G (NFR-01, NFR-07), uji pengguna baru (NFR-02), dan HP fisik. Pengiriman pesan ke kontak masih simulasi (NFR-09).
+2. v2 memperbaiki kekurangan v1: peta asli (FR-01), rute jalan kaki nyata dengan pemilihan rute teraman (FR-03), GPS wajib atau mode simulasi yang dipilih sendiri (FR-04), jam Titik Singgah (FR-08), dan posisi tombol SOS (FR-09).
+3. Masih sebagian di v2: FR-05 (titik buta) dan FR-07 (titik singgah) karena koordinatnya masih perkiraan.
+4. Belum diuji: kecepatan di 4G (NFR-01, NFR-07), uji pengguna baru (NFR-02), HP fisik, dan uji di lapangan. Pengiriman pesan ke kontak masih simulasi (NFR-09). Koordinat halte, SPBU, kosan, titik buta, dan titik redup perlu dicek ulang tim.

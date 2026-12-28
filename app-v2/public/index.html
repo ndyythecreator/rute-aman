@@ -2,116 +2,98 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Rute Aman v2 • Studio Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Rute Aman</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <div class="logo">RA</div>
-  <div><strong>Rute Aman</strong><small>Universitas Pertamina · Studio Demo</small></div>
-  <span class="tag">APLIKASI v2 · SRS v2.0</span>
-  <div id="account" class="account"></div>
-</header>
+<div id="map" aria-label="Peta"></div>
 
-<main>
-  <section class="panel map-panel">
-    <div class="heading">
-      <div><small class="eyebrow">SIMULASI AREA KAMPUS</small><h1>Pilih perjalananmu</h1></div>
-      <span id="session" class="pill">Siap diuji</span>
-    </div>
-    <div class="quick">
-      <button data-dest="halte" class="selected">🚏 Ke Halte</button>
-      <button data-dest="kosan">🏠 Ke Kosan</button>
-      <button data-dest="spbu">⛽ Ke SPBU</button>
-    </div>
-    <div class="map-wrap">
-      <svg id="map" viewBox="0 0 510 365" role="img" aria-label="Peta jaringan jalan simulasi"></svg>
-      <span class="maplabel">PETA SKEMATIK · BUKAN PETA LAPANGAN</span>
-      <div id="pickHint" class="pickhint" hidden>Ketuk titik di peta untuk lokasi laporan</div>
-    </div>
-    <div class="legend">
-      <span>🟢 Rute Terang</span><span>🔴 Jalur Redup (putus-putus)</span>
-      <span>🟡 Titik Singgah Aman</span><span>🔵 Posisi Anda</span><span>💡🚧📢🌊 Laporan pengguna</span>
-    </div>
-    <button id="reportBtn" class="report-btn">＋ Laporkan kondisi jalur</button>
-    <div class="studio">
-      <h3>Kontrol studio pengujian</h3>
-      <div class="actions">
-        <button id="reset">Reset posisi</button>
-        <button id="step">Maju satu langkah</button>
-        <button id="blind">Simulasi Titik Buta</button>
-        <button id="advance">Majukan waktu 6 jam</button>
-      </div>
-      <button id="gps">Uji izin GPS perangkat</button>
-      <p id="gpsInfo" class="muted" aria-live="polite">GPS perangkat belum diuji.</p>
-      <p class="muted">Klik peta untuk memindahkan Posisi Anda. Untuk menguji laporan dari 2 akun berbeda, buka jendela privat dan masuk dengan akun kedua. Tidak ada data GPS nyata yang dikirim.</p>
-    </div>
-  </section>
+<!-- Panel kiri (desktop) / bawah (HP) -->
+<section id="panel" class="panel">
+  <div class="brand"><span class="logo">RA</span><b>Rute Aman</b><span id="session" class="pill" hidden></span></div>
 
-  <aside>
-    <section class="panel">
-      <small class="eyebrow">REKOMENDASI RUTE</small>
-      <h2 id="routeTitle"></h2>
-      <div class="stats">
-        <div><b id="distance">–</b><small>Jarak model</small></div>
-        <div><b id="duration">–</b><small>Estimasi</small></div>
-        <div><b id="light">–</b><small>Jalur terang</small></div>
-      </div>
-      <p id="direction" class="muted"></p>
-      <button id="start" class="primary">Mulai navigasi</button>
-      <button id="end" class="full" disabled>Akhiri perjalanan</button>
-    </section>
+  <!-- Pencarian -->
+  <div id="searchBox" class="search">
+    <span class="sicon">🔍</span>
+    <input id="q" type="search" placeholder="Mau pulang ke mana?" autocomplete="off" aria-label="Cari tujuan">
+    <button id="clearQ" class="icon-btn" hidden aria-label="Hapus">✕</button>
+  </div>
+  <div id="results" class="results" hidden></div>
 
-    <section id="warning" class="panel warn" hidden role="alert">
-      <h2>⚠ Anda mendekati Titik Buta</h2>
-      <p id="warnText"></p>
-      <button id="reroute" class="primary">Alihkan ke Jalur Utama</button>
-    </section>
+  <!-- Tampilan: beranda -->
+  <div id="viewHome">
+    <div id="chips" class="chips"></div>
+    <div id="posCard" class="card pos"></div>
+    <h3 class="sub">Titik singgah aman terdekat</h3>
+    <div id="havens"></div>
+    <p class="note">Rute dipilih berdasarkan titik rawan hasil elisitasi dan laporan pengguna. Untuk demonstrasi, bukan pengganti layanan darurat.</p>
+  </div>
 
-    <section class="panel">
-      <small class="eyebrow">BAGIKAN LOKASI</small>
+  <!-- Tampilan: pilihan rute -->
+  <div id="viewRoutes" hidden>
+    <button id="backHome" class="link">← Kembali</button>
+    <h2 id="destName"></h2>
+    <div id="routeList"></div>
+    <button id="startNav" class="btn primary block">Mulai navigasi</button>
+  </div>
+
+  <!-- Tampilan: navigasi aktif -->
+  <div id="viewNav" hidden>
+    <div class="eta"><b id="etaTime">–</b><span id="etaDist">–</span></div>
+    <div id="stepList" class="steps"></div>
+    <div class="card">
+      <h3 class="sub">Bagikan lokasi ke kontak</h3>
       <div id="shareContacts"></div>
-      <button id="share" class="primary" disabled>Bagikan Lokasi</button>
+      <button id="shareBtn" class="btn block">Bagikan Lokasi</button>
       <div id="shareBox" hidden>
         <p id="shareStatus" class="ok"></p>
-        <input id="link" readonly aria-label="Tautan lokasi">
-        <div class="actions"><a id="openShare" target="_blank" rel="noreferrer">Buka sebagai penerima ↗</a></div>
-        <button id="stop" class="full">Hentikan berbagi</button>
+        <a id="openShare" target="_blank" rel="noreferrer">Buka halaman penerima ↗</a>
+        <button id="stopShare" class="btn block subtle">Hentikan berbagi</button>
       </div>
-    </section>
+    </div>
+    <button id="simBtn" class="btn block subtle">▶ Simulasikan perjalanan</button>
+    <button id="endNav" class="btn block danger-outline">Akhiri perjalanan</button>
+  </div>
 
-    <section class="panel">
-      <small class="eyebrow">KONTAK DARURAT</small>
-      <div id="contacts"></div>
-    </section>
+  <footer class="panel-foot">
+    <button id="demoBtn" class="link">⚙ Mode demo</button>
+    <a href="security.html" target="_blank" rel="noreferrer" class="link">Dashboard petugas ↗</a>
+  </footer>
+</section>
 
-    <section class="panel">
-      <small class="eyebrow">TITIK SINGGAH AMAN</small>
-      <div id="havens"></div>
-    </section>
+<!-- Banner petunjuk navigasi -->
+<div id="navBanner" class="nav-banner" hidden><span id="navIcon" class="nav-icon">⬆</span><div><b id="navText"></b><small id="navSub"></small></div></div>
+<!-- Peringatan Titik Buta -->
+<div id="warnBar" class="warn-bar" hidden role="alert"><div><b>⚠ Anda mendekati Titik Buta</b><small id="warnText"></small></div><button id="rerouteBtn" class="btn small">Alihkan rute</button></div>
 
-    <section class="panel">
-      <a href="security.html" target="_blank" rel="noreferrer">Buka dashboard petugas & pesan keluar (simulasi) ↗</a>
-      <p class="muted">Semua koordinat sintetis. Pesan ke kontak hanya disimulasikan, tidak ada SMS/WA sungguhan.</p>
-    </section>
-  </aside>
-</main>
-<footer>PROTOTYPE UNTUK PRESENTASI · Jangan digunakan untuk navigasi atau keadaan darurat nyata.</footer>
+<!-- Tombol kanan atas & mengambang -->
+<button id="avatar" class="avatar" aria-label="Akun">Masuk</button>
+<div class="fabs">
+  <button id="reportFab" class="fab" title="Laporkan kondisi jalan" aria-label="Laporkan kondisi jalan">⚠</button>
+  <button id="layerFab" class="fab" title="Tampilkan/sembunyikan titik rawan" aria-label="Titik rawan">◎</button>
+  <button id="locateFab" class="fab" title="Lokasi saya" aria-label="Lokasi saya">⌖</button>
+</div>
+<div class="legend"><span><i style="background:#188038"></i>Rute terang</span><span><i style="background:repeating-linear-gradient(90deg,#d93025 0 5px,transparent 5px 8px)"></i>Jalur redup</span><span>🛡️ Titik singgah aman</span><span><i style="width:10px;height:10px;border-radius:50%;background:#1a73e8"></i>Posisi Anda</span></div>
+<button id="sos" class="sos" aria-label="Tekan dan tahan SOS dua detik"><b>SOS</b><small>tahan 2 dtk</small><i id="sosRing"></i></button>
+<div id="pickHint" class="pick-hint" hidden>Ketuk lokasi di peta <button id="pickCancel" class="link">Batal</button></div>
 
-<button id="sos" class="sos" aria-label="Tekan dan tahan SOS dua detik"><b>SOS</b><small>Tahan 2 detik</small><span id="progress"></span></button>
-
-<div id="sosPanel" class="sospanel" hidden role="alertdialog" aria-live="assertive">
+<!-- SOS -->
+<div id="sosPanel" class="sos-panel" hidden role="alertdialog">
   <div id="sosCount" class="count"></div>
   <p id="sosText"></p>
-  <button id="sosCancel" class="cancel">Batalkan</button>
-  <button id="sosSafe" class="safe" hidden>Saya Sudah Aman</button>
-  <button id="sosClose" class="full" hidden>Tutup</button>
+  <button id="sosCancel" class="btn block dark">Batalkan</button>
+  <button id="sosSafe" class="btn block primary" hidden>Saya Sudah Aman</button>
+  <button id="sosClose" class="btn block subtle" hidden>Tutup</button>
 </div>
 
-<dialog id="modal"><h2 id="modalTitle"></h2><div id="modalBody"></div><button id="close" class="full">Tutup</button></dialog>
+<dialog id="modal"><button id="modalX" class="icon-btn x" aria-label="Tutup">✕</button><h2 id="modalTitle"></h2><div id="modalBody"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="graph.js"></script>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data/lokasi.js"></script>
+<script src="map-utils.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

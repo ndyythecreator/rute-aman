@@ -5,7 +5,15 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const G = require('./public/graph.js');
+const MU = require('./public/map-utils.js');
+
+const REPORT_TYPES = {
+  lampu: { label: 'Lampu Mati', icon: '💡', blocks: false },
+  putus: { label: 'Jalan Putus', icon: '🚧', blocks: true },
+  demo: { label: 'Demo/Kerumunan', icon: '📢', blocks: true },
+  bencana: { label: 'Bencana', icon: '🌊', blocks: true },
+};
+const SAME_PLACE = 30;               // laporan dalam 30 m dianggap titik yang sama (FR-31)
 
 const HOUR = 60 * 60 * 1000;
 const SHARE_TTL = 15 * 60 * 1000;   // tautan berbagi lokasi maks. 15 menit
@@ -28,8 +36,9 @@ function createServer() {
 
   const token = (n = 24) => crypto.randomBytes(n).toString('hex');
   const hashPassword = (password, salt) => crypto.scryptSync(password, salt, 32).toString('hex');
-  const validPos = p => Array.isArray(p) && p.length === 2 &&
-    p.every(n => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 1000);
+  // Posisi = [lintang, bujur]
+  const validPos = p => Array.isArray(p) && p.length === 2 && p.every(n => typeof n === 'number' && Number.isFinite(n)) &&
+    Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180;
 
   function send(kind, to, text) {           // pesan keluar ke kontak / pos keamanan
     outbox.push({ id: token(6), kind, toName: to.name, toPhone: to.phone || '-', text, at: now() });
@@ -42,20 +51,20 @@ function createServer() {
     for (const [id, r] of reports) if (r.expiresAt <= t) reports.delete(id);   // FR-30
   }
 
-  // Status jalur dari laporan aktif: ruas redup (FR-26) dan ruas terblokir (FR-27).
+  // Zona dari laporan aktif: zona redup (FR-26) dan zona yang dihindari rute (FR-27).
   function roadState() {
-    const dim = [], blocked = [];
+    const zones = [];
     for (const r of reports.values()) {
-      if (r.type === 'lampu' && r.reporters.size >= LAMP_THRESHOLD) dim.push(r.edge);
-      if (G.REPORT_TYPES[r.type].blocks) blocked.push(r.edge);
+      if (r.type === 'lampu' && r.reporters.size >= LAMP_THRESHOLD) zones.push({ reportId: r.id, posisi: r.point, radius: 40, jenis: 'redup' });
+      if (REPORT_TYPES[r.type].blocks) zones.push({ reportId: r.id, posisi: r.point, radius: 40, jenis: 'blokir' });
     }
-    return { dim: [...new Set(dim)], blocked: [...new Set(blocked)] };
+    return { zones };
   }
 
   // Data laporan untuk publik: tanpa identitas pelapor (NFR-08).
   const publicReport = r => ({
-    id: r.id, type: r.type, label: G.REPORT_TYPES[r.type].label, icon: G.REPORT_TYPES[r.type].icon,
-    edge: r.edge, point: r.point, createdAt: r.createdAt, expiresAt: r.expiresAt,
+    id: r.id, type: r.type, label: REPORT_TYPES[r.type].label, icon: REPORT_TYPES[r.type].icon,
+    point: r.point, createdAt: r.createdAt, expiresAt: r.expiresAt,
     count: r.reporters.size, normalCount: r.normal.size,
   });
 
@@ -77,8 +86,9 @@ function createServer() {
   const profile = u => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, contacts: u.contacts });
   const NEED_LOGIN = { error: 'Masuk dulu untuk memakai fitur ini' };   // FR-16
 
-  const FILES = ['index.html', 'tracking.html', 'security.html', 'app.js', 'graph.js', 'viewer.js', 'styles.css'];
-  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+  const FILES = ['index.html', 'tracking.html', 'security.html', 'app.js', 'map-utils.js', 'viewer.js', 'styles.css', 'data/lokasi.js',
+    'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/leaflet/images/marker-icon.png', 'vendor/leaflet/images/marker-icon-2x.png', 'vendor/leaflet/images/marker-shadow.png', 'vendor/leaflet/images/layers.png', 'vendor/leaflet/images/layers-2x.png'];
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
 
   return http.createServer(async (req, res) => {
     try {
@@ -147,7 +157,7 @@ function createServer() {
         const a = { id: token(6), userName: user.name, position: b.position, at: now(), status: 'DARURAT', safeAt: null,
           recipients: user.contacts.map(c => ({ name: c.name, phone: c.phone })) };
         alerts.push(a); if (alerts.length > 100) alerts.shift();
-        const text = `[SOS] ${user.name} membutuhkan bantuan. Posisi model ${b.position.join(', ')} m, ${new Date(a.at).toLocaleTimeString('id-ID')}.`;
+        const text = `[SOS] ${user.name} membutuhkan bantuan. Lokasi https://www.openstreetmap.org/?mlat=${b.position[0]}&mlon=${b.position[1]}#map=19/${b.position[0]}/${b.position[1]}, ${new Date(a.at).toLocaleTimeString('id-ID')}.`;
         for (const c of a.recipients) send('SOS', c, text);
         send('SOS', { name: 'Pos Keamanan Kampus' }, text);
         return json(res, 201, { id: a.id, at: a.at, sentTo: a.recipients.length });
@@ -199,13 +209,12 @@ function createServer() {
       if (p === '/api/reports' && m === 'POST') {
         if (!user) return json(res, 401, NEED_LOGIN);
         const b = await readBody(req);
-        if (!G.REPORT_TYPES[b.type]) return json(res, 400, { error: 'Jenis laporan tidak dikenal' });
+        if (!REPORT_TYPES[b.type]) return json(res, 400, { error: 'Jenis laporan tidak dikenal' });
         if (!validPos(b.position)) return json(res, 400, { error: 'Lokasi laporan tidak valid' });
-        const near = G.nearestEdge(b.position);
-        let r = [...reports.values()].find(x => x.edge === near.key && x.type === b.type);
+        let r = [...reports.values()].find(x => x.type === b.type && MU.jarak(x.point, b.position) <= SAME_PLACE);
         if (r && r.reporters.has(user.id)) return json(res, 409, { error: 'Anda sudah melaporkan kondisi ini' });   // FR-31
         if (!r) {
-          r = { id: token(6), type: b.type, edge: near.key, point: near.point, createdAt: now(), expiresAt: 0, reporters: new Set(), normal: new Set() };
+          r = { id: token(6), type: b.type, point: b.position.map(n => Math.round(n * 1e6) / 1e6), createdAt: now(), expiresAt: 0, reporters: new Set(), normal: new Set() };
           reports.set(r.id, r);
         }
         r.reporters.add(user.id);
@@ -249,6 +258,6 @@ function createServer() {
 
 if (require.main === module) {
   const port = Number(process.env.PORT || 3000);
-  createServer().listen(port, '127.0.0.1', () => console.log(`Rute Aman v2: http://localhost:${port} — Ctrl+C untuk berhenti`));
+  createServer().listen(port, '127.0.0.1', () => console.log(`Rute Aman v2: http://127.0.0.1:${port} — Ctrl+C untuk berhenti`));
 }
 module.exports = { createServer };

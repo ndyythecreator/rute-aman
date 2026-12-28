@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="id">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lokasi perjalanan • Rute Aman</title><link rel="stylesheet" href="styles.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lokasi perjalanan • Rute Aman</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="styles.css"></head>
 <body data-view="tracking">
-<header><div class="logo">RA</div><div><strong>Rute Aman</strong><small>Penerima tautan lokasi</small></div><span class="tag">SIMULASI</span></header>
-<main class="viewer"><section class="panel">
-  <h1>Lokasi perjalanan sementara</h1>
-  <p id="status" role="status">Menghubungkan…</p>
-  <svg id="trackMap" viewBox="0 0 510 365" width="100%" style="background:#e5eee6;border-radius:14px"></svg>
-  <p id="coords"></p>
-  <p class="muted">Posisi pada jaringan sintetis, bukan koordinat GPS nyata. Diperbarui tiap detik; tautan berhenti saat perjalanan selesai.</p>
-</section></main>
-<script src="graph.js"></script><script src="viewer.js"></script>
+<div id="map"></div>
+<section class="panel" style="bottom:auto">
+  <div class="brand"><span class="logo">RA</span><b>Lokasi perjalanan temanmu</b></div>
+  <p id="status" class="ok">Menghubungkan…</p>
+  <p id="info" class="note"></p>
+  <p class="note">Tautan ini otomatis berhenti saat perjalanan selesai. Lokasi tidak disimpan setelahnya.</p>
+</section>
+<script src="vendor/leaflet/leaflet.js"></script><script src="data/lokasi.js"></script><script src="viewer.js"></script>
 </body></html>

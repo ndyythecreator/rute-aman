@@ -1,12 +1,19 @@
 <!doctype html>
 <html lang="id">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard petugas • Rute Aman</title><link rel="stylesheet" href="styles.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard petugas • Rute Aman</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="styles.css">
+<style>body{overflow:auto}.wrap{display:grid;grid-template-columns:380px 1fr;height:100vh}.side{overflow:auto;padding:16px;background:#fff;border-right:1px solid var(--line)}#map{position:relative;inset:auto;height:100vh}.alert{border:1px solid var(--line);border-left:5px solid var(--red);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}.alert.AMAN{border-left-color:var(--green)}.msg{border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}.msg small{color:var(--ink2)}@media(max-width:760px){.wrap{grid-template-columns:1fr;height:auto}#map{height:50vh}}</style></head>
 <body data-view="security">
-<header><div class="logo">RA</div><div><strong>Dashboard Petugas</strong><small>Rute Aman v2 · simulasi</small></div><span class="tag">SIMULASI</span></header>
-<main class="viewer">
-  <section class="panel"><h1>Sinyal darurat</h1><p id="status" role="status">Menghubungkan…</p><div id="alerts"></div></section>
-  <section class="panel"><h2>Pesan keluar ke kontak (simulasi Layanan Pengiriman Pesan)</h2><div id="outbox"></div>
-  <p class="muted">Tidak ada SMS/WA sungguhan yang dikirim. Halaman ini menunjukkan pesan apa yang akan diterima tiap kontak.</p></section>
-</main>
-<script src="viewer.js"></script>
+<div class="wrap">
+  <div class="side">
+    <div class="brand"><span class="logo">RA</span><b>Dashboard Pos Keamanan</b></div>
+    <p id="status" class="note">Menghubungkan…</p>
+    <div id="alerts"></div>
+    <h3 class="sub">Pesan terkirim ke kontak (simulasi)</h3>
+    <div id="outbox"></div>
+    <p class="note">Tidak ada SMS/WhatsApp sungguhan yang dikirim. Daftar ini menunjukkan isi pesan yang akan diterima setiap kontak.</p>
+  </div>
+  <div id="map"></div>
+</div>
+<script src="vendor/leaflet/leaflet.js"></script><script src="data/lokasi.js"></script><script src="viewer.js"></script>
 </body></html>

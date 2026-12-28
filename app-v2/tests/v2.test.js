@@ -1,7 +1,8 @@
 // Tes otomatis Rute Aman v2. Nama tes menyebut AC dari SRS v2.0.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const G = require('../public/graph');
+const MU = require('../public/map-utils');
+const LOKASI = require('../public/data/lokasi');
 const { createServer } = require('../server');
 
 async function withServer(fn) {
@@ -18,9 +19,28 @@ async function withServer(fn) {
 }
 const register = (call, n) => call('/api/register', { name: 'User' + n, email: `user${n}@contoh.ac.id`, phone: '0812345678' + n, password: 'rahasia123' });
 
-// ---- fitur v1 tetap berjalan ----
-test('AC-03.1 rute memprioritaskan jalur terang', () => { const r = G.route('A', 'E'); assert.equal(r.dim, 0); });
-test('AC-05.1 ambang Titik Buta 30 m', () => { assert.equal(G.dist([120, 30], G.blind), 30); });
+// ---- penilaian rute (FR-03, FR-05, FR-27) ----
+const P = LOKASI.pusat, H = LOKASI.tujuan.halte.posisi;
+const lurus = [P, H];
+const memutar = [P, [P[0], P[1] - 0.002], [H[0], H[1] - 0.002], H];
+test('AC-03.1 rute yang melewati jalur redup dinilai kurang aman daripada rute memutar yang terang', () => {
+  const zona = [{ posisi: [(P[0] + H[0]) / 2, (P[1] + H[1]) / 2], radius: 40, jenis: 'redup' }];
+  const a = MU.nilaiRute(lurus, 150, zona), b = MU.nilaiRute(memutar, 400, zona);
+  assert.ok(a.meterRedup > 0); assert.equal(b.meterRedup, 0); assert.ok(b.skor < a.skor);
+});
+test('AC-27.1 rute yang melewati laporan Jalan Putus ditandai terblokir', () => {
+  const zona = [{ posisi: [(P[0] + H[0]) / 2, (P[1] + H[1]) / 2], radius: 40, jenis: 'blokir' }];
+  assert.equal(MU.nilaiRute(lurus, 150, zona).terblokir, true);
+  assert.equal(MU.nilaiRute(memutar, 400, zona).terblokir, false);
+});
+test('AC-05.1 jarak ke Titik Buta dihitung dalam meter', () => {
+  const t = LOKASI.titikButa[0].posisi, dekat = [t[0] + 0.00025, t[1]];   // ±28 m ke utara
+  const d = MU.jarak(dekat, t); assert.ok(d > 25 && d <= 30, String(d));
+});
+test('Petunjuk arah berbahasa Indonesia', () => {
+  assert.equal(MU.petunjuk({ maneuver: { type: 'turn', modifier: 'right' }, name: 'Jalan Teuku Nyak Arief' }), 'Belok kanan ke Jalan Teuku Nyak Arief');
+  assert.equal(MU.petunjuk({ maneuver: { type: 'arrive' } }), 'Tiba di tujuan');
+});
 
 // ---- akun ----
 test('AC-12.1, AC-12.2, AC-N06.1 daftar akun, email ganda, kata sandi pendek', () => withServer(async call => {
@@ -39,7 +59,7 @@ test('AC-13.1, AC-14.1, AC-15.1 masuk, kata sandi salah, keluar', () => withServ
   assert.equal((await call('/api/me', undefined, ok.data.token)).status, 401);
 }));
 test('AC-16.1 Mode Tamu tidak bisa SOS, bagikan lokasi, atau melapor', () => withServer(async call => {
-  for (const [p, b] of [['/api/sos', { position: [0, 0] }], ['/api/share', { position: [0, 0], contactIds: [] }], ['/api/reports', { type: 'lampu', position: [0, 0] }]])
+  for (const [p, b] of [['/api/sos', { position: P }], ['/api/share', { position: P, contactIds: [] }], ['/api/reports', { type: 'lampu', position: [0, 0] }]])
     assert.equal((await call(p, b)).data.error, 'Masuk dulu untuk memakai fitur ini');
 }));
 
@@ -58,7 +78,7 @@ test('AC-17.1, AC-18.1, AC-19.1 tambah, batas 5, hapus kontak', () => withServer
 test('AC-10.1, AC-23.1 SOS ke semua kontak + pos keamanan, lalu Status Aman', () => withServer(async call => {
   const t = (await register(call, 1)).data.token;
   for (const n of ['A', 'B', 'C']) await call('/api/contacts', { name: n, phone: '081211112222' }, t);
-  const s = await call('/api/sos', { position: [10, 0] }, t);
+  const s = await call('/api/sos', { position: P }, t);
   assert.equal(s.data.sentTo, 3);
   let out = (await call('/api/outbox')).data;
   assert.equal(out.filter(m => m.kind === 'SOS').length, 4);   // 3 kontak + pos keamanan
@@ -74,8 +94,8 @@ test('AC-11.1, AC-11.2, AC-20.1 berbagi ke banyak kontak, minimal 1, dicabut saa
   let c;
   for (const n of ['A', 'B', 'C', 'D']) c = await call('/api/contacts', { name: n, phone: '081211112222' }, t);
   const ids = c.data.contacts.slice(0, 3).map(x => x.id);
-  assert.equal((await call('/api/share', { position: [0, 0], contactIds: [] }, t)).data.error, 'Pilih minimal 1 kontak');
-  const s = await call('/api/share', { position: [0, 0], contactIds: ids }, t);
+  assert.equal((await call('/api/share', { position: P, contactIds: [] }, t)).data.error, 'Pilih minimal 1 kontak');
+  const s = await call('/api/share', { position: P, contactIds: ids }, t);
   assert.equal(s.data.sentTo, 3);
   assert.equal((await call('/api/outbox')).data.filter(m => m.kind === 'LOKASI').length, 3);
   assert.equal((await call('/api/share/' + s.data.id, { owner: s.data.owner, stop: true })).status, 200);
@@ -85,28 +105,29 @@ test('AC-11.1, AC-11.2, AC-20.1 berbagi ke banyak kontak, minimal 1, dicabut saa
 // ---- laporan kondisi jalur ----
 test('AC-24.1, AC-26.1, AC-26.2, AC-31.1, AC-N08.1 laporan lampu mati: 1 belum redup, 2 akun jadi redup, ganda ditolak, tanpa identitas', () => withServer(async call => {
   const a = (await register(call, 1)).data.token, b = (await register(call, 2)).data.token;
-  const pt = [180, 100];                    // ruas C-D (depan halte)
+  const pt = LOKASI.titikRedup[0].posisi;
+  const dekat = [pt[0] + 0.0001, pt[1]];      // ±11 m dari laporan pertama = titik yang sama
   const r1 = await call('/api/reports', { type: 'lampu', position: pt }, a);
   assert.equal(r1.status, 201);
-  assert.deepEqual((await call('/api/reports')).data.dim, []);
   assert.equal((await call('/api/reports', { type: 'lampu', position: pt }, a)).data.error, 'Anda sudah melaporkan kondisi ini');
-  await call('/api/reports', { type: 'lampu', position: pt }, b);
+  assert.equal((await call('/api/reports')).data.zones.length, 0);
+  await call('/api/reports', { type: 'lampu', position: dekat }, b);
   const state = (await call('/api/reports')).data;
-  assert.deepEqual(state.dim, ['C-D']);
+  assert.equal(state.zones.length, 1); assert.equal(state.zones[0].jenis, 'redup');
   assert.equal(state.reports[0].count, 2);
   assert.ok(!JSON.stringify(state).includes('user1@'));   // identitas pelapor tidak ikut
 }));
 test('AC-27.1 ruas Jalan Putus dikecualikan dari rute', () => withServer(async call => {
   const a = (await register(call, 1)).data.token;
-  await call('/api/reports', { type: 'putus', position: [60, 100] }, a);      // ruas B-C
-  const state = (await call('/api/reports')).data;
-  assert.deepEqual(state.blocked, ['B-C']);
-  const r = G.route('A', 'D', { blocked: new Set(state.blocked) });
-  assert.ok(!r.path.join('').includes('BC'));
+  const titik = [(P[0] + H[0]) / 2, (P[1] + H[1]) / 2];
+  await call('/api/reports', { type: 'putus', position: titik }, a);
+  const zones = (await call('/api/reports')).data.zones;
+  assert.equal(zones[0].jenis, 'blokir');
+  assert.equal(MU.nilaiRute(lurus, 150, zones).terblokir, true);
 }));
 test('AC-28.1, AC-29.1, AC-30.1 Masih Ada, Sudah Normal, kedaluwarsa 6 jam', () => withServer(async call => {
   const a = (await register(call, 1)).data.token, b = (await register(call, 2)).data.token, c = (await register(call, 3)).data.token;
-  const rep = (await call('/api/reports', { type: 'demo', position: [300, 100] }, a)).data;
+  const rep = (await call('/api/reports', { type: 'demo', position: H }, a)).data;
   await call('/api/studio/advance', { hours: 3 });
   const still = (await call(`/api/reports/${rep.id}/confirm`, { still: true }, b)).data;
   assert.ok(still.expiresAt > rep.expiresAt);
@@ -114,8 +135,8 @@ test('AC-28.1, AC-29.1, AC-30.1 Masih Ada, Sudah Normal, kedaluwarsa 6 jam', () 
   assert.equal((await call('/api/reports')).data.reports.length, 1);
   await call('/api/studio/advance', { hours: 2 });                             // > 6 jam sejak konfirmasi
   assert.equal((await call('/api/reports')).data.reports.length, 0);
-  const rep2 = (await call('/api/reports', { type: 'lampu', position: [300, 100] }, a)).data;
+  const rep2 = (await call('/api/reports', { type: 'lampu', position: H }, a)).data;
   await call(`/api/reports/${rep2.id}/confirm`, { normal: true }, b);
   assert.equal((await call(`/api/reports/${rep2.id}/confirm`, { normal: true }, c)).data.removed, true);
 }));
-test('AC-32.1 Radius Kedatangan 20 m', () => { assert.equal(G.ARRIVAL_RADIUS, 20); assert.ok(G.dist([250, 81], G.nodes.D) <= 20); });
+test('AC-32.1 posisi 15 m dari tujuan masuk Radius Kedatangan 20 m', () => { assert.ok(MU.jarak([H[0] + 0.000135, H[1]], H) <= 20); });

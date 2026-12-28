@@ -36,7 +36,7 @@ Proyek mata kuliah **Rekayasa Perangkat Lunak (RPL 52338)** — Kelompok 3, Univ
 | Versi | Dibuat dari | Folder | Cara menjalankan |
 |---|---|---|---|
 | Aplikasi v1 | SRS v1.0 | [`src/`](src/) | `cd src && npm start` |
-| Aplikasi v2 | SRS v2.0 | [`app-v2/`](app-v2/) | `cd app-v2 && npm start` |
+| Aplikasi v2 | SRS v2.0 | [`app-v2/`](app-v2/) | `cd app-v2 && npm start`, lalu buka http://127.0.0.1:3000 |
 
 Perbandingan keduanya terhadap SRS: [docs/m5/perbandingan-hasil.md](docs/m5/perbandingan-hasil.md).
 
@@ -56,7 +56,7 @@ Catatan: prototipe memakai peta skematik dan data simulasi (lihat [src/README.md
 
 ## Fitur aplikasi v2 (SRS v2.0)
 
-Semua fitur revisi sudah diimplementasikan di [`app-v2/`](app-v2/) (12 tes otomatis lolos):
+Aplikasi v2 dibangun ulang sebagai aplikasi peta sungguhan: **peta asli OpenStreetMap**, **rute jalan kaki nyata** yang dipilih berdasarkan keamanan, dan **GPS asli** (dengan mode simulasi untuk demo). Semua fitur revisi ada di [`app-v2/`](app-v2/) (14 tes otomatis lolos):
 
 - Akun dan Kontak Darurat, maksimal 5 (UC-06, UC-07)
 - Berbagi lokasi dan SOS ke banyak teman sekaligus (UC-04, UC-05)
